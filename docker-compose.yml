@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-smart_package_locker}?schema=public
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3330}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:-smart-locker-admin-secret}
+      ADMIN_JWT_EXPIRES_IN_SEC: ${ADMIN_JWT_EXPIRES_IN_SEC:-3600}
+    ports:
+      - '${PORT:-3330}:${PORT:-3330}'
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smart_package_locker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smart_package_locker}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SizeCode {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum ParcelStatus {
+  STORED
+  COLLECTED
+}
+
+enum LockerStatus {
+  AVAILABLE
+  OCCUPIED
+}
+
+model Station {
+  id      String   @id
+  name    String
+  lockers Locker[]
+  parcels Parcel[]
+
+  @@map("stations")
+}
+
+model Locker {
+  id        String       @id
+  stationId String
+  lockerCode String      @unique
+  sizeCode  SizeCode
+  status    LockerStatus
+  isDecommissioned Boolean @default(false)
+  station   Station      @relation(fields: [stationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  parcels   Parcel[]
+
+  @@index([stationId])
+  @@index([stationId, status, sizeCode])
+  @@map("lockers")
+}
+
+model Parcel {
+  id                  String       @id
+  stationId           String
+  lockerId            String
+  parcelSize          SizeCode
+  pickupCode          String
+  status              ParcelStatus
+  storedAtEpochSec    BigInt
+  retrievedAtEpochSec BigInt?
+  station             Station      @relation(fields: [stationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  locker              Locker       @relation(fields: [lockerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([stationId])
+  @@index([lockerId])
+  @@index([lockerId, pickupCode])
+  @@index([stationId, status])
+  @@map("parcels")
+}

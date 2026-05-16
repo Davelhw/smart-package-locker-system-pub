@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "Smart Package Locker System",
+    "description": "Minimal reviewer-friendly Postman collection for the currently implemented Smart Package Locker API scope.\n\nSuggested happy path:\n1. Run Store Parcel.\n2. Copy lockerId and pickupCode from the response.\n3. Set the collection variables lockerId and pickupCode.\n4. Run Preview Retrieval Charges.\n5. Run Retrieve Parcel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3330",
+      "type": "string"
+    },
+    {
+      "key": "terminalId",
+      "value": "terminal-1",
+      "type": "string"
+    },
+    {
+      "key": "lockerId",
+      "value": "locker-s1",
+      "type": "string"
+    },
+    {
+      "key": "pickupCode",
+      "value": "123456",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "description": "Basic health check for the API.",
+        "url": "{{baseUrl}}/api/v1/health"
+      }
+    },
+    {
+      "name": "Store Parcel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "x-terminal-id",
+            "value": "{{terminalId}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"parcelSize\": \"SMALL\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Step 1 of the happy path. Store a parcel in the smallest suitable locker for the resolved station context, then copy lockerId and pickupCode from the response into the collection variables.",
+        "url": "{{baseUrl}}/api/v1/parcels/store"
+      }
+    },
+    {
+      "name": "Preview Retrieval Charges",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "x-terminal-id",
+            "value": "{{terminalId}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lockerId\": \"{{lockerId}}\",\n  \"pickupCode\": \"{{pickupCode}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Step 4 of the happy path. After setting lockerId and pickupCode collection variables from the Store Parcel response, preview current retrieval charges for that parcel.",
+        "url": "{{baseUrl}}/api/v1/parcels/retrieval/charges-preview"
+      }
+    },
+    {
+      "name": "Retrieve Parcel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "x-terminal-id",
+            "value": "{{terminalId}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lockerId\": \"{{lockerId}}\",\n  \"pickupCode\": \"{{pickupCode}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Step 5 of the happy path. Retrieve the stored parcel using the lockerId and pickupCode collection variables set from the Store Parcel response.",
+        "url": "{{baseUrl}}/api/v1/parcels/retrieve"
+      }
+    },
+    {
+      "name": "Station Availability",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "x-terminal-id",
+            "value": "{{terminalId}}",
+            "type": "text"
+          }
+        ],
+        "description": "View current locker availability summary for the resolved station context.",
+        "url": "{{baseUrl}}/api/v1/station/availability"
+      }
+    }
+  ]
+}

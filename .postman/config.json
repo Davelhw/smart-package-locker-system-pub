@@ -1,0 +1,15 @@
+{
+  "workspace": {
+    "id": "47714326-ac7d-4eea-a84a-848e9770c9d8"
+  },
+  "entities": {
+    "collections": [
+      "../docs/postman/Smart-Package-Locker.postman_collection.json"
+    ],
+    "environments": [],
+    "specs": [],
+    "flows": [],
+    "globals": [],
+    "mocks": []
+  }
+}

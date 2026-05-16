@@ -1,0 +1,9 @@
+.git
+.idea
+.vscode
+coverage
+dist
+logs
+node_modules
+.pnpm-store
+*.log
